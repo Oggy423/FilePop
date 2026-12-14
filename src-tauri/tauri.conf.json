@@ -37,6 +37,13 @@
       "nsis": {
         "installMode": "currentUser"
       }
+    },
+    "android": {
+      "versionCode": 310,
+      "minSdkVersion": 24
+    },
+    "iOS": {
+      "minimumSystemVersion": "15.0"
     }
   }
 }

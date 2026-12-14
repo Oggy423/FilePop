@@ -23,12 +23,23 @@ After the first load, FilePop works without internet. On iPhone and iPad, Safari
 ## For developers
 
 - `web/` is the app. `index.html` holds the whole app in one file, including its PDF, Word and spreadsheet engines. `sw.js` is the offline service worker. Netlify publishes this folder (see `netlify.toml`).
-- `src-tauri/` is the Windows and Linux app (Tauri 2). Its native Save As is the `save_file` command.
-- `android/` builds the Android APK as a Trusted Web Activity, which runs the web app in Chrome. See `android/README.md` for the signing key and the one-time setup.
-- `.github/workflows/release.yml` builds every installer when you push a version tag.
+- `src-tauri/` is the Tauri 2 project for every app. It bundles the `web/` folder inside each app, so the apps never open the website.
+  - Windows and Linux: native Save As and Open dialogs (`save_file`, `pick_files`).
+  - Android: the Storage Access Framework picks and saves files (`src-tauri/src/lib.rs`).
+  - iPhone and iPad: `src-tauri/gen/apple` is created by `tauri ios init` in CI. `src-tauri/Info.ios.plist` lists the file types the app opens.
+- `.github/workflows/release.yml` builds every app when you push a version tag and attaches the files to the GitHub Release.
+  - The Android APK is signed with the `ANDROID_*` secrets. Without them it is a test APK with a throwaway key.
+  - The iPhone app is built only when the `APPLE_*` secrets are set, and it needs a paid Apple Developer account.
 
 ### Release
 
-1. Update the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `android/twa-manifest.json` and the version label (`FilePop v3.1`) in `web/index.html`.
+1. Update the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the version label (`FilePop v3.1`) in `web/index.html`. Raise `bundle.android.versionCode` in `src-tauri/tauri.conf.json` for each Android release, because Android only installs an update with a higher number.
 2. Tag and push: `git tag v3.1.0 && git push origin v3.1.0`
 3. Check the Actions tab, then review the new GitHub Release.
+
+### Release secrets
+
+Set these in the repository's Actions secrets. None of them is stored in git.
+
+- `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`: sign the release APK. Without them the Android job builds a debug-signed `FilePop-<version>-test.apk` for testing only.
+- `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_PROVISIONING_PROFILE`, `APPLE_TEAM_ID`: sign the iPhone and iPad app. These need an Apple Developer account. Without them the iOS job does nothing and uploads nothing.

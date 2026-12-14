@@ -2,3 +2,21 @@ node_modules/
 target/
 *.keystore
 *.jks
+
+# Signing material. Never commit keystores, certificates or provisioning profiles.
+*.p12
+*.mobileprovision
+keystore.properties
+key.properties
+
+# Mobile build output (Android Gradle, Xcode)
+.gradle/
+**/build/
+DerivedData/
+Pods/
+xcuserdata/
+
+# Installable packages built locally or in CI
+*.apk
+*.aab
+*.ipa

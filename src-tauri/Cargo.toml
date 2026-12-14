@@ -6,9 +6,10 @@ edition = "2021"
 rust-version = "1.94"
 
 # The desktop entry point lives in main.rs and calls into this library crate.
+# Mobile needs the library as a static library (iOS) or a shared library (Android).
 [lib]
 name = "filepop_lib"
-crate-type = ["rlib"]
+crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2.8.1", features = [] }
@@ -17,3 +18,10 @@ tauri-build = { version = "2.8.1", features = [] }
 tauri = { version = "2.13.1", features = [] }
 tauri-plugin-dialog = "2.9.0"
 percent-encoding = "2.3.2"
+base64 = "0.23.1"
+serde = { version = "1", features = ["derive"] }
+
+# Android has no native dialog for saving or opening files, so the Storage Access
+# Framework is used through this plugin. It only builds for Android.
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-android-fs = "31.0.1"
